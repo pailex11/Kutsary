@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Kutsari | Acceso Seguro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Animaciones CSS */
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Estilos Generales y Tipografía */
+        body { 
+            margin: 0; 
+            font-family: 'Poppins', sans-serif; 
+            background-color: #0d1a2f; 
+            background-image: linear-gradient(145deg, #101c30 0%, #152438 50%, #0d1a2f 100%);
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            overflow: hidden; 
+            box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.7); 
+        }
+        .login-container { 
+            display: flex; 
+            width: 950px; 
+            height: 600px; 
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5); 
+            border-radius: 12px; 
+            overflow: hidden; 
+            animation: scaleIn 0.8s ease-out forwards; 
+        }
+
+        /* Columna Izquierda */
+        .col-left { 
+            background-color: #1a2335; 
+            color: white; 
+            padding: 50px; 
+            width: 35%; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            text-align: left; 
+        }
+        .col-left h1 { margin-bottom: 5px; font-size: 3.5em; font-weight: 700; }
+        /* Estilo para el nombre del Negocio (negritas) */
+        .negocio-nombre { 
+            font-size: 1.8em; 
+            font-weight: 700; 
+            margin-top: 10px; 
+            margin-bottom: 5px;
+        }
+
+        /* Columna Derecha */
+        .col-right { 
+            background-color: white; 
+            padding: 50px 70px; 
+            width: 65%; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            animation: slideInRight 0.7s ease-out forwards;
+        }
+
+        /* Pestañas de Switch (Ingresar/Registrarse) */
+        .form-switch-container { text-align: left; margin-bottom: 30px; }
+        .form-switch-btn { 
+            background: none; border: none; 
+            color: #1a2335; 
+            font-weight: 600; 
+            margin-right: 25px; 
+            cursor: pointer; 
+            padding: 5px 0; 
+            border-bottom: 3px solid transparent; 
+            transition: border-color 0.3s; 
+            font-size: 1.1em;
+        }
+        .form-switch-btn.active { border-bottom-color: #007bff; }
+        
+        /* Contenedor de Formulario */
+        .form-content { 
+            position: relative; 
+            height: 300px; 
+            overflow: hidden; 
+        }
+        .form-group {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
+        }
+        .form-hidden { 
+            transform: translateX(100%); 
+            opacity: 0;
+            pointer-events: none; 
+        }
+        .form-visible { 
+            transform: translateX(0); 
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        /* Estilos de Campos y Botones */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        .input-field { 
+            border: 1px solid #e0e0e0; 
+            padding: 15px 20px 15px 50px; 
+            border-radius: 6px; 
+            width: calc(100% - 70px); 
+            font-size: 1em;
+        }
+        .input-field:focus { 
+            border-color: #007bff; 
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.3); 
+            outline: none; 
+        }
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            pointer-events: none; 
+        }
+        
+        .btn-submit { 
+            background: linear-gradient(45deg, #007bff, #0056b3); 
+            color: white; padding: 15px; border: none; border-radius: 6px; 
+            width: 100%; cursor: pointer; font-size: 1.1em; font-weight: 600; 
+            transition: transform 0.2s, box-shadow 0.2s; 
+        }
+        .btn-submit:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.4); 
+        }
+        
+        /* Otros elementos */
+        .link-olvido { text-align: right; margin-top: 5px; font-size: 0.9em; }
+        .link-olvido a { color: #007bff; text-decoration: none; }
+        .footer-contacto { position: absolute; bottom: 20px; color: white; font-size: 12px; text-align: center; width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="col-left">
+            <h1>Kutsari</h1>
+            
+            <p style="margin-top: 30px; font-size: 1.1em;">Bienvenido a tu negocio.</p>
+        </div>
+
+        <div class="col-right">
+            <div class="form-switch-container">
+                <button id="show-login-btn" class="form-switch-btn active">INICIAR SESIÓN</button>
+                <button id="show-register-btn" class="form-switch-btn">REGISTRARSE</button>
+            </div>
+            
+            <div class="form-content">
+                <form id="login-form" method="POST" action="{{ url_for('login') }}" class="form-group form-visible">
+                    <div class="input-wrapper">
+                        <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                        <input type="email" name="email" placeholder="Correo Electrónico" class="input-field" required>
+                    </div>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <input type="password" name="password" placeholder="Contraseña" class="input-field" required>
+                    </div>
+                    <button type="submit" class="btn-submit">INGRESAR</button>
+                    <div class="link-olvido">
+                        <a href="#">Olvidé mi contraseña</a>
+                    </div>
+                </form>
+
+                <form id="register-form" method="POST" action="{{ url_for('register') }}" class="form-group form-hidden">
+                    <div class="input-wrapper">
+                        <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        <input type="text" name="name" placeholder="Nombre Completo" class="input-field" required>
+                    </div>
+                        <input type="text" name="nombre_tienda" placeholder="Nombre de tu Tienda (Ej: Tiendita Leo)" class="input-field" required>
+
+                    <div class="input-wrapper">
+                        <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                        <input type="email" name="email" placeholder="Correo Electrónico" class="input-field" required>
+                    </div>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <input type="password" name="password" placeholder="Contraseña" class="input-field" required>
+                    </div>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <input type="password" name="confirm_password" placeholder="Confirmar Contraseña" class="input-field" required>
+                    </div>
+                    <button type="submit" class="btn-submit">REGISTRAR CUENTA</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer-contacto">
+        ¿Problemas para acceder? Llama al (81) 4160 2222
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const showLoginBtn = document.getElementById('show-login-btn');
+        const showRegisterBtn = document.getElementById('show-register-btn');
+
+        function showForm(formToShow, formToHide, activeBtn, inactiveBtn) {
+            formToHide.classList.remove('form-visible');
+            formToHide.classList.add('form-hidden');
+            
+            formToShow.classList.remove('form-hidden');
+            formToShow.classList.add('form-visible');
+            
+            activeBtn.classList.add('active');
+            inactiveBtn.classList.remove('active');
+        }
+
+        showLoginBtn.addEventListener('click', () => {
+            showForm(loginForm, registerForm, showLoginBtn, showRegisterBtn);
+        });
+
+        showRegisterBtn.addEventListener('click', () => {
+            showForm(registerForm, loginForm, showRegisterBtn, showLoginBtn);
+        });
+    </script>
+</body>
+</html>

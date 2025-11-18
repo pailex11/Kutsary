@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Clientes{% endblock %}
+
+{% block content %}
+    <div class="content-card">
+        <div class="content-header">
+            <h2>Gestión de Clientes</h2>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 15px 0; border-bottom: 1px solid var(--border-color);">
+            <div style="display: flex; gap: 10px;">
+
+                 <a href="{{ url_for('add_client') }}" class="btn btn-primary">
+                    <i data-feather="plus"></i> Agregar Nuevo Cliente
+                </a>
+                
+                <a href="{{ url_for('clientes', filtro='nuevos') }}" 
+                class="btn btn-filter {% if filtro_actual == 'nuevos' %}active{% endif %}">Nuevos</a>
+                
+                <a href="{{ url_for('clientes', filtro='deuda') }}" 
+                class="btn btn-filter {% if filtro_actual == 'deuda' %}active{% endif %}">Con Deuda</a>
+
+                <a href="{{ url_for('clientes', filtro='todos') }}" 
+                class="btn btn-filter {% if filtro_actual == 'todos' %}active{% endif %}">Todos</a>
+            </div>
+            <input type="search" placeholder="Buscar cliente por nombre o email..." class="search-input">
+        </div>
+        
+        <h3>Lista de Clientes Registrados</h3>
+
+        <table style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.95em;">
+            <thead>
+                <tr style="background-color: #f8f9fa; text-align: left; border-bottom: 1px solid var(--border-color);">
+                    <th style="padding: 12px 15px; width: 20%;">Nombre del Cliente</th>
+                    <th style="padding: 12px 15px; width: 20%;">Correo Electrónico</th>
+                    <th style="padding: 12px 15px; width: 15%;">Teléfono</th>
+                    <th style="padding: 12px 15px; width: 15%;">Deuda Actual</th>
+                    <th style="padding: 12px 15px; width: 15%;">Registro</th>
+                    <th style="padding: 12px 15px; width: 15%;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cliente in clientes %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 12px 15px;">
+                        <strong>{{ cliente.nombre }} {{ cliente.apellido or '' }}</strong>
+                    </td>
+                    <td style="padding: 12px 15px;">{{ cliente.email or 'N/A' }}</td>
+                    <td style="padding: 12px 15px;">{{ cliente.telefono or 'N/A' }}</td>
+                    <td style="padding: 12px 15px;">
+                        {% if cliente.saldo_deuda and cliente.saldo_deuda > 0 %}
+                            <span style="color: var(--danger-color); font-weight: 600;">${{ "%.2f"|format(cliente.saldo_deuda|float) }}</span>
+                        {% else %}
+                            $0.00
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px 15px;">
+                        {{ cliente.fecha_registro.strftime('%d/%b/%y') if cliente.fecha_registro else 'N/A' }}
+                    </td>
+                    <td style="padding: 12px 15px; display: flex; gap: 10px;">
+                        <a href="{{ url_for('edit_client', client_id=cliente.cliente_id) }}" class="btn btn-primary btn-sm"><i data-feather="edit-2"></i> Editar</a>
+                        <form method="POST" action="{{ url_for('delete_client', client_id=cliente.cliente_id) }}" onsubmit="return confirm('¿Desea dar de baja a este cliente?');" style="display: inline;">
+                            <button type="submit" class="btn btn-danger btn-sm"><i data-feather="trash-2"></i> Baja</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 30px; color: #777; border-bottom: 1px solid #eee;">
+                        No hay clientes registrados.
+                        <br><a href="{{ url_for('add_client') }}" style="color: var(--primary-color); text-decoration: none;">Haz clic aquí para agregar uno.</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

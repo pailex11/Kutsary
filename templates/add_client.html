@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Agregar Cliente{% endblock %}
+
+{% block content %}
+    <div class="content-card">
+        <div class="content-header">
+            <h2>
+                <i data-feather="{% if cliente_data %}edit-3{% else %}user-plus{% endif %}" style="color: var(--primary-color);"></i> 
+                {% if cliente_data %}Editar Cliente: {{ cliente_data.nombre }}{% else %}Agregar Nuevo Cliente{% endif %}
+            </h2>
+        </div>
+
+        <form method="POST" action="{% if cliente_data %}{{ url_for('edit_client', client_id=cliente_data.cliente_id) }}{% else %}{{ url_for('add_client') }}{% endif %}" style="max-width: 650px; margin-top: 30px;">
+            
+            <h3 style="font-size: 1.2em; font-weight: 600; margin-bottom: 20px; color: #555;">Información de Contacto</h3>
+            
+            <div style="display: flex; gap: 20px;">
+                <div style="margin-bottom: 15px; flex: 1;">
+                    <label for="nombre" style="display: block; font-weight: 600; margin-bottom: 5px;">Nombre:</label>
+                    <input type="text" id="nombre" name="nombre" class="search-input" placeholder="Ej: Ana" required style="width: 100%; box-sizing: border-box;"
+                           value="{{ cliente_data.nombre if cliente_data else '' }}"> 
+                </div>
+                <div style="margin-bottom: 15px; flex: 1;">
+                    <label for="apellido" style="display: block; font-weight: 600; margin-bottom: 5px;">Apellido:</label>
+                    <input type="text" id="apellido" name="apellido" class="search-input" placeholder="Ej: Torres" style="width: 100%; box-sizing: border-box;"
+                           value="{{ cliente_data.apellido if cliente_data else '' }}"> 
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 20px;">
+                <div style="margin-bottom: 15px; flex: 1;">
+                    <label for="email" style="display: block; font-weight: 600; margin-bottom: 5px;">Correo Electrónico:</label>
+                    <input type="email" id="email" name="email" class="search-input" placeholder="cliente@email.com" required style="width: 100%; box-sizing: border-box;"
+                           value="{{ cliente_data.email if cliente_data else '' }}"> 
+                </div>
+                <div style="margin-bottom: 15px; flex: 1;">
+                    <label for="telefono" style="display: block; font-weight: 600; margin-bottom: 5px;">Teléfono:</label>
+                    <input type="text" id="telefono" name="telefono" class="search-input" placeholder="Ej: 555-123-4567" style="width: 100%; box-sizing: border-box;"
+                           value="{{ cliente_data.telefono if cliente_data else '' }}"> 
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px; border-top: 1px solid var(--border-color); padding-top: 15px; font-weight: 600; font-size: 1.2em;">Datos Financieros y de Seguimiento</h3>
+
+            <div style="display: flex; gap: 20px;">
+                <div style="margin-bottom: 15px; flex: 1;">
+                    <label for="saldo_deuda" style="display: block; font-weight: 600; margin-bottom: 5px;">Saldo Deuda Inicial ($):</label>
+                    <input type="number" step="0.01" id="saldo_deuda" name="saldo_deuda" class="search-input" placeholder="0.00" style="width: 100%; box-sizing: border-box;"
+                           value="{{ '%.2f'|format(cliente_data.saldo_deuda|float) if cliente_data and cliente_data.saldo_deuda else '0.00' }}">
+                </div>
+                <div style="margin-bottom: 15px; flex: 1;">
+                    <label for="total_gastado" style="display: block; font-weight: 600; margin-bottom: 5px;">Total Gastado Inicial ($):</label>
+                    <input type="number" step="0.01" id="total_gastado" name="total_gastado" class="search-input" placeholder="0.00" style="width: 100%; box-sizing: border-box;"
+                           value="{{ '%.2f'|format(cliente_data.total_gastado|float) if cliente_data and cliente_data.total_gastado else '0.00' }}">
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <button type="submit" class="btn btn-primary">
+                    <i data-feather="save"></i> {% if cliente_data %}Actualizar Cliente{% else %}Guardar Cliente{% endif %}
+                </button>
+                <a href="{{ url_for('clientes') }}" class="btn btn-outline-secondary" style="margin-left: 10px;">Cancelar</a>
+            </div>
+        </form>
+    </div>
+    <script>feather.replace();</script>
+{% endblock %}

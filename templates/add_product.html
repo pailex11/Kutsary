@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}{% if producto_data %}Editar Producto{% else %}Dar de Alta Producto{% endif %}{% endblock %}
+
+{% block content %}
+    <div class="content-card">
+        <div class="content-header">
+            <h2>
+                <i data-feather="{% if producto_data %}edit-3{% else %}plus-circle{% endif %}" style="color: var(--primary-color);"></i> 
+                {% if producto_data %}Editar Producto ID: {{ producto_data.producto_id }}{% else %}Dar de Alta Nuevo Producto{% endif %}
+            </h2>
+        </div>
+
+        <form method="POST" 
+              action="{% if producto_data %}{{ url_for('product_form', product_id=producto_data.producto_id) }}{% else %}{{ url_for('product_form') }}{% endif %}"
+              enctype="multipart/form-data" 
+              style="max-width: 650px; margin-top: 20px;">
+            
+            <div class="form-field-container" style="animation-delay: 0.1s;">
+                <label for="nombre" style="display: block; font-weight: 600; margin-bottom: 5px;">Nombre del Producto:</label>
+                <input type="text" id="nombre" name="nombre" class="search-input" placeholder="Ej: Leche Entera 1L" required style="width: 100%; box-sizing: border-box;"
+                       value="{{ producto_data.nombre if producto_data else '' }}">
+            </div>
+
+            <div class="form-field-container" style="animation-delay: 0.2s;">
+                <label for="precio" style="display: block; font-weight: 600; margin-bottom: 5px;">Precio de Venta ($):</label>
+                <input type="number" step="0.01" id="precio" name="precio" class="search-input" placeholder="Ej: 25.50" required style="width: 100%; box-sizing: border-box;"
+                       value="{{ '%.2f'|format(producto_data.precio_venta|float) if producto_data and producto_data.precio_venta else '' }}">
+            </div>
+            
+            <div class="form-field-container" style="animation-delay: 0.3s;">
+                <label for="stock" style="display: block; font-weight: 600; margin-bottom: 5px;">Stock Actual:</label>
+                <input type="number" id="stock" name="stock" class="search-input" required style="width: 100%; box-sizing: border-box;"
+                       value="{{ inventario_data.cantidad_stock if inventario_data else 0 }}">
+            </div>
+            
+            <div class="form-field-container" style="animation-delay: 0.4s;">
+                <label for="id_categoria" style="display: block; font-weight: 600; margin-bottom: 5px;">ID Categoría:</label>
+                <select id="id_categoria" name="id_categoria" class="search-input" required style="width: 100%; box-sizing: border-box; height: 45px;">
+                    <option value="">-- Seleccionar Categoría --</option>
+                    {% for categoria in categorias %}
+                        <option value="{{ categoria.id_categoria }}" 
+                                {% if producto_data and producto_data.id_categoria == categoria.id_categoria %}selected{% endif %}>
+                            {{ categoria.id_categoria }} ({{ categoria.nombre_categoria }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-field-container" style="animation-delay: 0.5s;">
+                <label for="id_proveedor" style="display: block; font-weight: 600; margin-bottom: 5px;">ID Proveedor:</label>
+                <select id="id_proveedor" name="id_proveedor" class="search-input" required style="width: 100%; box-sizing: border-box; height: 45px;">
+                    <option value="">-- Seleccionar Proveedor --</option>
+                    {% for proveedor in proveedores %}
+                        <option value="{{ proveedor.id_proveedor }}" 
+                                {% if producto_data and producto_data.id_proveedor == proveedor.id_proveedor %}selected{% endif %}>
+                            {{ proveedor.id_proveedor }} ({{ proveedor.nombre_proveedor }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-field-container" style="animation-delay: 0.6s;">
+                <label for="file" style="display: block; font-weight: 600; margin-bottom: 5px;">Subir Imagen del Producto:</label>
+                <input type="file" id="file" name="file" accept="image/*" class="search-input" style="width: 100%; box-sizing: border-box; border: none; padding-left: 0;">
+                
+                {% if producto_data and producto_data.imagen_url and producto_data.imagen_url != '/static/default_product.png' %}
+                    <small style="display: block; margin-top: 5px;">Imagen actual:</small>
+                    <img src="{{ producto_data.imagen_url }}" 
+                         style="max-width: 100px; height: auto; margin-top: 5px; border: 1px solid var(--border-color); border-radius: 4px;">
+                    {% endif %}
+            </div>
+
+            <div style="margin-top: 30px; animation: slideInUp 0.7s ease-out both;">
+                <button type="submit" class="btn btn-primary">
+                    <i data-feather="save"></i> {% if producto_data %}Actualizar Producto{% else %}Guardar Producto{% endif %}
+                </button>
+                <a href="{{ url_for('inventario') }}" class="btn btn-outline-secondary" style="margin-left: 10px;">Cancelar</a>
+            </div>
+        </form>
+    </div>
+    <script>feather.replace();</script>
+{% endblock %}

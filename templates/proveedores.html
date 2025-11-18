@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Proveedores{% endblock %}
+
+{% block content %}
+    <div class="content-card">
+        <div class="content-header" style="justify-content: flex-start; margin-bottom: 5px;">
+            <h2>Gestión de Proveedores</h2>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 15px 0; border-bottom: 1px solid var(--border-color);">
+            
+            <div style="display: flex; gap: 10px; align-items: center;">
+                
+                <a href="{{ url_for('add_provider') }}" class="btn btn-primary">
+                    <i data-feather="plus"></i> Agregar Nuevo Proveedor
+                </a>
+                
+                <a href="{{ url_for('proveedores', filtro='deuda') }}" 
+                   class="btn btn-filter {% if filtro_actual == 'deuda' %}active{% endif %}">Con Deuda</a>
+                
+                <a href="{{ url_for('proveedores', filtro='activos') }}" 
+                   class="btn btn-filter {% if filtro_actual == 'activos' %}active{% endif %}">Activos</a>
+                
+            </div>
+            
+            <input type="search" placeholder="Buscar proveedor por nombre o contacto..." class="search-input">
+        </div>
+        
+        <h3>Lista de Proveedores Registrados</h3>
+
+        <table style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.95em;">
+            <thead>
+                <tr style="background-color: #f8f9fa; text-align: left; border-bottom: 1px solid var(--border-color);">
+                    <th style="padding: 12px 15px; width: 25%;">Nombre de Empresa</th>
+                    <th style="padding: 12px 15px; width: 20%;">Teléfono</th>
+                    <th style="padding: 12px 15px; width: 20%;">Correo Electrónico</th>
+                    <th style="padding: 12px 15px; width: 15%;">Realizados</th>
+                    <th style="padding: 12px 15px; width: 10%;">Estado Pedido</th>
+                    <th style="padding: 12px 15px; width: 10%;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for proveedor in proveedores %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 12px 15px;">
+                        <strong>{{ proveedor.nombre_proveedor }}</strong>
+                    </td>
+                    <td style="padding: 12px 15px;">{{ proveedor.telefono or 'N/A' }}</td>
+                    <td style="padding: 12px 15px;">{{ proveedor.email or 'N/A' }}</td>
+                    <td style="padding: 12px 15px;">12 pedidos</td> 
+                    <td style="padding: 12px 15px;">
+                        {% if proveedor.estado_pedido == 'Entregado' %}
+                            <span style="color: var(--success-color); font-weight: 600;">● Entregado</span>
+                        {% elif proveedor.estado_pedido == 'Pendiente' %}
+                            <span style="color: var(--danger-color); font-weight: 600;">● Pendiente</span>
+                        {% else %}
+                            <span style="color: #007bff; font-weight: 600;">● En Camino</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px 15px; display: flex; gap: 8px; align-items: center;">
+                        
+                        <a href="{{ url_for('edit_provider', provider_id=proveedor.id_proveedor) }}" 
+                           class="btn btn-primary btn-sm" 
+                           style="padding: 6px 12px; font-size: 0.8em;">
+                            <i data-feather="edit-2"></i> Editar 
+                        </a>
+                        
+                        <form method="POST" action="{{ url_for('delete_provider', provider_id=proveedor.id_proveedor) }}" 
+                              onsubmit="return confirm('¿Eliminar este proveedor?');" style="display: inline;">
+                            <button type="submit" 
+                                    class="btn btn-danger btn-sm" 
+                                    style="padding: 6px 12px; font-size: 0.8em;">
+                                <i data-feather="trash-2"></i> Baja 
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 30px; color: #777; border-bottom: 1px solid #eee;">
+                        No hay proveedores registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

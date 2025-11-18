@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Producto{% endblock %}
+
+{% block content %}
+    <div class="content-card">
+        <div class="content-header">
+            <h2><i data-feather="edit-3" style="color: var(--primary-color);"></i> Editar Producto ID: {{ producto.producto_id }}</h2>
+        </div>
+
+        <!-- NOTA: El formulario apunta a la ruta de edición y usa el ID del producto -->
+        <form method="POST" action="{{ url_for('edit_product', product_id=producto.producto_id) }}" style="max-width: 600px; margin-top: 30px;">
+            
+            <!-- Nombre del Producto -->
+            <div style="margin-bottom: 15px;">
+                <label for="nombre" style="display: block; font-weight: 600; margin-bottom: 5px;">Nombre del Producto:</label>
+                <!-- Usamos 'value' para precargar el nombre actual -->
+                <input type="text" id="nombre" name="nombre" class="search-input" value="{{ producto.nombre }}" required style="width: 100%; box-sizing: border-box;">
+            </div>
+
+            <!-- Precio de Venta -->
+            <div style="margin-bottom: 15px;">
+                <label for="precio" style="display: block; font-weight: 600; margin-bottom: 5px;">Precio de Venta ($):</label>
+                <!-- Usamos 'value' para precargar el precio actual -->
+                <input type="number" step="0.01" id="precio" name="precio" class="search-input" value="{{ '%.2f'|format(producto.precio_venta|float) }}" required style="width: 100%; box-sizing: border-box;">
+            </div>
+            
+            <!-- Stock Actual (del modelo Inventario) -->
+            <div style="margin-bottom: 15px;">
+                <label for="stock" style="display: block; font-weight: 600; margin-bottom: 5px;">Stock Actual:</label>
+                <input type="number" id="stock" name="stock" class="search-input" value="{{ inventario.cantidad_stock }}" required style="width: 100%; box-sizing: border-box;">
+            </div>
+            
+            <!-- ID Categoría -->
+            <div style="margin-bottom: 15px;">
+                <label for="categoria_id" style="display: block; font-weight: 600; margin-bottom: 5px;">ID Categoría:</label>
+                <input type="number" id="categoria_id" name="categoria_id" class="search-input" value="{{ producto.id_categoria }}" required style="width: 100%; box-sizing: border-box;">
+            </div>
+            
+            <!-- ID Proveedor -->
+            <div style="margin-bottom: 15px;">
+                <label for="proveedor_id" style="display: block; font-weight: 600; margin-bottom: 5px;">ID Proveedor:</label>
+                <input type="number" id="proveedor_id" name="proveedor_id" class="search-input" value="{{ producto.id_proveedor }}" required style="width: 100%; box-sizing: border-box;">
+            </div>
+            
+            <!-- URL de Imagen -->
+            <div style="margin-bottom: 25px;">
+                <label for="imagen_url" style="display: block; font-weight: 600; margin-bottom: 5px;">URL de Imagen (Opcional):</label>
+                <input type="text" id="imagen_url" name="imagen_url" class="search-input" value="{{ producto.imagen_url }}" style="width: 100%; box-sizing: border-box;">
+            </div>
+
+            <button type="submit" class="btn btn-primary"><i data-feather="save"></i> Actualizar Producto</button>
+            <a href="{{ url_for('inventario') }}" class="btn btn-outline-secondary" style="margin-left: 10px;">Cancelar</a>
+        </form>
+    </div>
+{% endblock %}

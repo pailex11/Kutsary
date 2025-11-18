@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}{% if proveedor_data %}Editar Proveedor{% else %}Agregar Proveedor{% endif %}{% endblock %}
+
+{% block content %}
+    <div class="content-card">
+        <div class="content-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+            <h2>
+                <i data-feather="{% if proveedor_data %}edit-3{% else %}truck{% endif %}" style="color: var(--primary-color); margin-right: 10px;"></i>
+                {% if proveedor_data %}Editar Proveedor: {{ proveedor_data.nombre_proveedor }}{% else %}Registrar Nuevo Proveedor{% endif %}
+            </h2>
+        </div>
+
+        <form method="POST" 
+              action="{% if proveedor_data %}{{ url_for('edit_provider', provider_id=proveedor_data.id_proveedor) }}{% else %}{{ url_for('add_provider') }}{% endif %}" 
+              style="max-width: 700px; margin-top: 30px;">
+            
+            <h3 style="font-size: 1.2em; font-weight: 600; margin-bottom: 20px; color: var(--text-color-dark);">Información de la Empresa</h3>
+
+            <div class="form-field-container" style="animation-delay: 0.1s;">
+                <label for="nombre" style="display: block; font-weight: 500; margin-bottom: 5px;">Nombre de la Empresa:</label>
+                <input type="text" id="nombre" name="nombre" class="search-input" placeholder="Ej: Bimbo S.A. de C.V." required style="width: 100%;"
+                       value="{{ proveedor_data.nombre_proveedor if proveedor_data else '' }}">
+            </div>
+
+            <div class="form-field-container" style="animation-delay: 0.2s;">
+                <label for="telefono" style="display: block; font-weight: 500; margin-bottom: 5px;">Teléfono de Contacto:</label>
+                <input type="text" id="telefono" name="telefono" class="search-input" placeholder="Ej: 555-000-1111" style="width: 100%;"
+                       value="{{ proveedor_data.telefono if proveedor_data else '' }}">
+            </div>
+            
+            <div class="form-field-container" style="animation-delay: 0.3s;">
+                <label for="email" style="display: block; font-weight: 500; margin-bottom: 5px;">Correo Electrónico:</label>
+                <input type="email" id="email" name="email" class="search-input" placeholder="contacto@empresa.com" style="width: 100%;"
+                       value="{{ proveedor_data.email if proveedor_data else '' }}">
+            </div>
+
+            <h3 style="margin-top: 30px; border-top: 1px solid var(--border-color); padding-top: 20px; font-weight: 600; font-size: 1.2em; color: var(--text-color-dark);">Estado de Pedido Actual</h3>
+
+            <div class="form-field-container" style="animation-delay: 0.4s;">
+                <label for="estado_pedido" style="display: block; font-weight: 500; margin-bottom: 5px;">Seleccionar Estatus:</label>
+                <select id="estado_pedido" name="estado_pedido" class="search-input" style="width: 100%; height: 45px;">
+                    
+                    {% set current_status = proveedor_data.estado_pedido if proveedor_data and proveedor_data.estado_pedido else 'En Camino' %}
+                    
+                    <option value="En Camino" {% if current_status == 'En Camino' %}selected{% endif %}>En Camino</option>
+                    <option value="Entregado" {% if current_status == 'Entregado' %}selected{% endif %}>Entregado</option>
+                    <option value="Pendiente" {% if current_status == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                    <option value="Cancelado" {% if current_status == 'Cancelado' %}selected{% endif %}>Cancelado</option>
+                </select>
+            </div>
+
+            <div style="margin-top: 30px; display: flex; gap: 15px;">
+                <button type="submit" class="btn btn-primary" style="padding: 10px 30px;"><i data-feather="save"></i> 
+                    {% if proveedor_data %}Actualizar Proveedor{% else %}Guardar Proveedor{% endif %}
+                </button>
+                <a href="{{ url_for('proveedores') }}" class="btn btn-outline-secondary" style="padding: 10px 30px;">Cancelar</a>
+            </div>
+        </form>
+    </div>
+    <script>feather.replace();</script>
+{% endblock %}

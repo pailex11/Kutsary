@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Categorías{% endblock %}
+
+{% block content %}
+    <div class="content-card">
+        <div class="content-header">
+            <h2>Gestión de Categorías</h2>
+        </div>
+        
+        <h3>Listado de Categorías</h3>
+            <a href="{{ url_for('categoria_form') }}" class="btn btn-primary">
+                <i data-feather="plus"></i> Nueva Categoría
+            </a>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.95em;">
+            <thead>
+                <tr style="background-color: #f8f9fa; text-align: left; border-bottom: 1px solid var(--border-color);">
+                    <th style="padding: 12px 15px; width: 10%;">ID</th>
+                    <th style="padding: 12px 15px; width: 30%;">Nombre</th>
+                    <th style="padding: 12px 15px; width: 45%;">Descripción</th>
+                    <th style="padding: 12px 15px; width: 15%;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for categoria in categorias %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 12px 15px;">{{ categoria.id_categoria }}</td>
+                    <td style="padding: 12px 15px;"><strong>{{ categoria.nombre_categoria }}</strong></td>
+                    <td style="padding: 12px 15px;">{{ categoria.descripcion or 'Sin descripción' }}</td>
+                    <td style="padding: 12px 15px; display: flex; gap: 8px; align-items: center;">
+                        <a href="{{ url_for('categoria_form', categoria_id=categoria.id_categoria) }}" class="btn btn-primary btn-sm">
+                            <i data-feather="edit-2"></i> Editar
+                        </a>
+                        <form method="POST" action="{{ url_for('delete_categoria', categoria_id=categoria.id_categoria) }}" onsubmit="return confirm('¿Eliminar esta categoría?');" style="display: inline;">
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i data-feather="trash-2"></i> Baja
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 30px; color: #777;">
+                        No hay categorías registradas.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

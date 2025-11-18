@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Inventario{% endblock %}
+
+{% block content %}
+    <div class="content-card">
+        <div class="content-header">
+            <h2>Gestión de Inventario</h2>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 15px 0; border-bottom: 1px solid var(--border-color);">
+            <div style="display: flex; gap: 10px;">
+
+            <a href="{{ url_for('product_form') }}" class="btn btn-primary">
+                <i data-feather="plus"></i> Dar de Alta Producto
+            </a>
+                <a href="{{ url_for('inventario', filtro='bajo-stock') }}" 
+                   class="btn btn-filter {% if filtro_actual == 'bajo-stock' %}active{% endif %}">Bajo Stock</a>
+                
+                <a href="{{ url_for('inventario', filtro='mas-vendidos') }}" 
+                   class="btn btn-filter {% if filtro_actual == 'mas-vendidos' %}active{% endif %}">Más Vendidos</a>
+
+                <a href="{{ url_for('inventario', filtro='todos') }}" 
+                   class="btn btn-filter {% if filtro_actual == 'todos' %}active{% endif %}">Todos</a>
+            </div>
+            <input type="search" placeholder="Buscar producto, SKU..." class="search-input">
+        </div>
+        
+        <h3>Listado de Productos en Almacén</h3>
+
+        <table class="table" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+            <thead>
+                <tr style="background-color: #f8f9fa; text-align: left; border-bottom: 1px solid var(--border-color);">
+                    <th style="padding: 12px 15px; width: 5%;">Foto</th>
+                    <th style="padding: 12px 15px; width: 30%;">Nombre</th>
+                    <th style="padding: 12px 15px; width: 10%;">SKU</th>
+                    <th style="padding: 12px 15px; width: 15%;">Precio Venta</th>
+                    <th style="padding: 12px 15px; width: 15%;">Stock Actual</th>
+                    <th style="padding: 12px 15px; width: 25%;">Acciones</th> 
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto, inventario in productos %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 12px 15px;">
+                        {% if producto.imagen_url and producto.imagen_url != '/static/default_product.png' %} 
+                            <img src="{{ producto.imagen_url }}" alt="{{ producto.nombre }}" 
+                                 style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px;">
+                        {% else %}
+                            <i data-feather="image" style="width: 40px; height: 40px; color: #ccc;"></i> 
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px 15px;">
+                        <strong>{{ producto.nombre }}</strong><br>
+                        <small style="color: #666;">Proveedor ID: {{ producto.id_proveedor }}</small>
+                    </td>
+                    <td style="padding: 12px 15px;">N/A</td> 
+                    <td style="padding: 12px 15px;">${{ "%.2f"|format(producto.precio_venta|float) }}</td>
+                    <td style="padding: 12px 15px;">
+                        {% if inventario.cantidad_stock <= 5 %} 
+                            <span style="color: var(--danger-color); font-weight: bold; background: #ffeaea; padding: 3px 8px; border-radius: 4px;">
+                                {{ inventario.cantidad_stock }} ⚠️
+                            </span>
+                        {% else %}
+                            {{ inventario.cantidad_stock }}
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px 15px; display: flex; gap: 8px; align-items: center; justify-content: flex-end;">
+                        
+                        <a href="{{ url_for('product_form', product_id=producto.producto_id) }}" 
+                           class="btn btn-primary btn-sm" 
+                           style="padding: 6px 12px; font-size: 0.8em;"> 
+                            <i data-feather="edit-2"></i> Editar
+                        </a>
+                        
+                        <form method="POST" action="{{ url_for('delete_product', product_id=producto.producto_id) }}" 
+                              onsubmit="return confirm('¿Estás seguro de que deseas eliminar el producto \'{{ producto.nombre }}\'? Esta acción es irreversible.');" 
+                              style="display: inline;">
+                            <button type="submit" 
+                                    class="btn btn-danger btn-sm" 
+                                    style="padding: 6px 12px; font-size: 0.8em;"> 
+                                <i data-feather="trash-2"></i> Baja
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 30px; color: #777; border-bottom: 1px solid #eee;">
+                        No hay productos registrados en el inventario.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

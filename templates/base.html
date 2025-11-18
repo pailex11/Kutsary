@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kutsari | {% block title %}{% endblock %}</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+
+    <style>
+        /* Variables CSS para consistencia */
+        :root {
+            --sidebar-bg: #1a2335;
+            --sidebar-item-hover: #2c3a4d;
+            --main-bg: #eef2f6;
+            --card-bg: #ffffff;
+            --text-color-dark: #333;
+            --primary-color: #007bff; /* Azul principal Kutsari */
+            --danger-color: #dc3545;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --border-color: #e0e6ed;
+            --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --primary-color-rgb: 0, 123, 255; /* RGB para sombras dinámicas */
+        }
+
+        /* Estilos Generales */
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--main-bg);
+            color: var(--text-color-dark);
+            font-size: 15px;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+            width: 100vw;
+        }
+
+        /* --- Sidebar (Diseño Moderno) --- */
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            color: white;
+            padding: 30px 0;
+            box-shadow: var(--shadow-medium);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100%;
+            z-index: 1000;
+        }
+
+        .sidebar h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.2em;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-header-info {
+            padding: 0 25px 20px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 25px;
+        }
+        .sidebar-header-info p {
+            margin: 5px 0;
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .sidebar-header-info strong {
+            font-size: 1.1em;
+            color: white;
+            display: block;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .sidebar nav { flex-grow: 1; }
+
+        .menu-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.8);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+        .menu-item:hover {
+            background-color: var(--sidebar-item-hover);
+            color: white;
+            border-left-color: rgba(255, 255, 255, 0.3);
+        }
+        .menu-item.active {
+            background-color: var(--sidebar-item-hover);
+            color: white;
+            border-left-color: var(--primary-color);
+            font-weight: 600;
+        }
+        .menu-item svg {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+        }
+
+        .logout-button {
+            margin-top: auto;
+            background-color: var(--danger-color);
+            border: none;
+            color: white;
+            text-align: center;
+            padding: 15px 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logout-button:hover {
+            background-color: #c82333;
+        }
+
+        /* --- Contenido Principal --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            margin-left: 280px;
+            display: flex;
+            flex-direction: column;
+            width: calc(100% - 280px);
+            box-sizing: border-box;
+        }
+        
+        .content-card { /* Estilo base para las tarjetas de contenido */
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--shadow-light);
+            margin-bottom: 25px;
+        }
+        .content-header { /* Estilo para títulos de tarjetas */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* Estilos de Input y Formulario */
+        .search-input {
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+            outline: none;
+        }
+        select.search-input { /* Ajuste para selects */
+             appearance: none;
+             background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%23333" viewBox="0 0 16 16"><path d="M7.247 11.14 2.451 5.613H11.04v1.547H3.613l4.025 4.605.61-.734z"/></svg>');
+             background-repeat: no-repeat;
+             background-position: right 10px center;
+             background-size: 10px;
+             padding-right: 30px; 
+        }
+
+        /* En templates/base.html, dentro de <style> */
+
+        /* Botón de Peligro (ROJO - Baja) */
+        .btn-danger {
+            background-color: var(--danger-color); /* CLAVE: Rojo peligro */
+            color: white;
+            border: 1px solid var(--danger-color);
+        }
+        .btn-danger:hover { 
+            background-color: #c82333; /* Tono más oscuro de rojo */
+        }
+
+        /* Es importante que este estilo para el tamaño pequeño NO anule el color: */
+        .btn-sm.btn-danger { 
+            background-color: var(--danger-color) !important; /* Forzamos el color rojo */
+            color: white !important; 
+            border-color: var(--danger-color) !important;
+        }
+
+        /* En templates/base.html, dentro de <style> */
+
+        /* --- Animaciones de Formulario --- */
+        @keyframes slideInUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .form-field-container {
+            animation: slideInUp 0.3s ease-out both; 
+            margin-bottom: 20px;
+        }
+        
+        /* Estilos de Botones */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            font-size: 0.95em;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        .btn-primary { background-color: var(--primary-color); color: white; border: 1px solid var(--primary-color); }
+        .btn-primary:hover { background-color: #0056b3; box-shadow: 0 6px 15px rgba(0, 123, 255, 0.3); }
+        .btn-filter.active { background-color: var(--primary-color); color: white; border-color: var(--primary-color); font-weight: 600; }
+        .btn-filter.active:hover { background-color: #0056b3; }
+
+
+        /* Estilos para Mensajes Flash */
+        .flashes-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            width: 350px;
+        }
+        .alert {
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+
+        .alert svg { margin-right: 10px; flex-shrink: 0; }
+
+        /* EN templates/base.html, dentro de <style> */
+
+        /* Colores específicos de las alertas */
+        .alert-success {
+            /* CLAVE: Reemplazamos el color verde por el color de información (azul) */
+            background-color: #d1ecf1; 
+            color: #0c5460; /* Texto azul oscuro */
+            border: 1px solid #bee5eb;
+        }
+        .alert-danger { /* Se mantiene rojo para Baja/Eliminar */
+            background-color: #f8d7da; 
+            color: #721c24; 
+            border: 1px solid #f5c6cb; 
+        }
+        .alert-warning {
+            background-color: #fff3cd; 
+            color: #856404; 
+            border: 1px solid #ffeeba; 
+        }
+        .alert-info { /* Usamos un color diferente para Info */
+            background-color: #cce5ff; 
+            color: #004085;
+            border: 1px solid #b8daff;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <div class="sidebar">
+            <h1>Kutsari</h1>
+            
+            {% if session.get('user_name') %}
+                <div class="sidebar-header-info">
+                    <p>Bienvenido, {{ session.get('user_name').split(' ')[0] }}</p>
+                    <strong>{{ session.get('tienda_nombre', 'Tiendita Leo') }}</strong> 
+                    <p>ID Comercio {{ session.get('id_comercio', 'N/A') }}</p>
+                </div>
+            {% endif %}
+
+            <nav>
+                {% set current_route = request.endpoint %}
+                
+                <a href="{{ url_for('venta') }}" 
+                class="menu-item {% if current_route in ['venta', 'add_to_cart', 'clear_cart'] %}active{% endif %}">
+                    <i data-feather="shopping-cart"></i> Venta/POS
+                </a>
+
+                <a href="{{ url_for('inventario') }}" 
+                class="menu-item {% if current_route in ['inventario', 'product_form', 'delete_product'] %}active{% endif %}">
+                    <i data-feather="package"></i> Inventario
+                </a>
+                
+                <a href="{{ url_for('clientes') }}" 
+                class="menu-item {% if current_route in ['clientes', 'add_client', 'edit_client', 'delete_client'] %}active{% endif %}">
+                    <i data-feather="users"></i> Clientes
+                </a>
+                
+                <a href="{{ url_for('proveedores') }}" 
+                class="menu-item {% if current_route in ['proveedores', 'add_provider', 'edit_provider', 'delete_provider'] %}active{% endif %}">
+                    <i data-feather="truck"></i> Proveedores
+                </a>
+                
+                <a href="{{ url_for('categorias_list') }}" 
+                class="menu-item {% if current_route in ['categorias_list', 'categoria_form'] %}active{% endif %}">
+                    <i data-feather="tag"></i> Categorías
+                </a>
+                
+                <a href="#" class="menu-item">
+                    <i data-feather="settings"></i> Configuración
+                </a>
+            </nav>
+            <a href="{{ url_for('logout') }}" class="logout-button">
+                <i data-feather="log-out"></i> Cerrar Sesión
+            </a>
+        </div>
+
+        <div class="main-content">
+            
+            <div class="flashes-container">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {% if category == 'success' %}<i data-feather="check-circle"></i>{% endif %}
+                                {% if category == 'danger' %}<i data-feather="x-circle"></i>{% endif %}
+                                {% if category == 'warning' %}<i data-feather="alert-triangle"></i>{% endif %}
+                                {% if category == 'info' %}<i data-feather="info"></i>{% endif %}
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <script>
+        // Inicializar Feather Icons
+        feather.replace();
+
+        // Script para que los mensajes flash desaparezcan después de 5 segundos
+        document.addEventListener('DOMContentLoaded', () => {
+            const alerts = document.querySelectorAll('.flashes-container .alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateY(-20px)';
+                    alert.addEventListener('transitionend', () => alert.remove());
+                }, 5000); // 5000ms = 5 segundos
+            });
+        });
+    </script>
+</body>
+</html>
